@@ -1,0 +1,5 @@
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+undefined
+/Users/ziye/Projects/Campus-Neighbour/apps/web:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: playwright test campus.spec.ts --grep 'sign out revokes'

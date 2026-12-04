@@ -155,4 +155,101 @@ class TradingTest {
     verify(db).exec("update listings set status=?,updated_at=now() where id=?", "SOLD", "listing");
     verify(db).exec("delete from listing_reservations where trade_id=?", "trade");
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "VISIBLE", "HIDDEN" })
+  void cancellationReleasesReservationAndRestoresAppropriateVisibility(String moderation) {
+    state("WAITING_MEETUP");
+    when(catalog.raw("listing", true)).thenReturn(Map.of("moderationStatus", moderation));
+    doReturn(Map.of("status", "CANCELLED")).when(trading).detail("trade");
+    assertEquals(
+      "CANCELLED",
+      trading.action("trade", false, Map.of("reason", "Plans changed"), "key").get("status")
+    );
+    verify(db).exec(
+      "update listings set status=?,updated_at=now() where id=?",
+      moderation.equals("VISIBLE") ? "AVAILABLE" : "WITHDRAWN",
+      "listing"
+    );
+    verify(db).exec("delete from listing_reservations where trade_id=?", "trade");
+    verify(events).notify("seller", "TRADE_CHANGED", "trade", "trade");
+    verify(events).notify("buyer", "TRADE_CHANGED", "trade", "trade");
+  }
+
+  @Test
+  void blankCancellationReasonDoesNotReleaseItem() {
+    state("WAITING_MEETUP");
+    assertEquals(
+      422,
+      assertThrows(Problem.class, () ->
+        trading.action("trade", false, Map.of("reason", " "), "key")
+      ).status
+    );
+    noSideEffects();
+  }
+
+  @Test
+  void alreadyConfirmedParticipantDoesNotWriteOrNotifyAgain() {
+    state("PARTIALLY_CONFIRMED");
+    when(
+      db.optional(
+        "select user_id from trade_confirmations where trade_id=? and user_id=?",
+        "trade",
+        "buyer"
+      )
+    ).thenReturn(Map.of("userId", "buyer"));
+    doReturn(Map.of("status", "PARTIALLY_CONFIRMED")).when(trading).detail("trade");
+    assertEquals(
+      "PARTIALLY_CONFIRMED",
+      trading.action("trade", true, Map.of(), "key").get("status")
+    );
+    noSideEffects();
+  }
+
+  @Test
+  void firstSwapConfirmationKeepsBothItemsReserved() {
+    state("WAITING_MEETUP");
+    doReturn(
+      Map.of(
+        "status",
+        "WAITING_MEETUP",
+        "kind",
+        "SWAP",
+        "initiatorId",
+        "seller",
+        "counterpartyId",
+        "buyer"
+      )
+    )
+      .when(trading)
+      .trade("trade", true);
+    when(
+      db.rows("select * from trade_items where trade_id=? order by listing_id", "trade")
+    ).thenReturn(
+      List.of(
+        Map.of("listingId", "one", "receiverId", "buyer"),
+        Map.of("listingId", "two", "receiverId", "seller")
+      )
+    );
+    when(
+      db.optional(
+        "select user_id from trade_confirmations where trade_id=? and user_id=?",
+        "trade",
+        "buyer"
+      )
+    ).thenReturn(null);
+    when(db.rows("select * from trade_confirmations where trade_id=?", "trade")).thenReturn(
+      List.of(Map.of("userId", "buyer"))
+    );
+    doReturn(Map.of("status", "PARTIALLY_CONFIRMED")).when(trading).detail("trade");
+    trading.action("trade", true, Map.of(), "key");
+    verify(db).exec(
+      "update trades set status=?,completed_at=case when ? then now() else null end where id=?",
+      "PARTIALLY_CONFIRMED",
+      false,
+      "trade"
+    );
+    verify(db, never()).exec("delete from listing_reservations where trade_id=?", "trade");
+    verifyNoInteractions(catalog);
+  }
 }

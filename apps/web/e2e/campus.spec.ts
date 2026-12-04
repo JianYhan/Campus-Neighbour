@@ -43,7 +43,7 @@ test('two students complete a real sale; payment preview has no effect', async (
     await seller.goto('/messages');
     await seller.locator('.conversation').filter({ hasText: title }).click();
     await seller.getByLabel('面交地点', { exact: true }).fill('示例图书馆');
-    await seller.getByLabel('面交时间', { exact: true }).fill('2027-01-01T16:00');
+    await seller.getByLabel('面交时间', { exact: true }).fill(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16));
     await seller.getByRole('button', { name: '预约', exact: true }).click();
     await expect(seller.getByText('预约已建立', { exact: true })).toBeVisible();
     const tradeUrl = seller.url();
@@ -80,4 +80,15 @@ test('registered student profile survives a reload', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('link', { name: '我的资料', exact: true })).toBeVisible();
   await expect(page.getByLabel('昵称', { exact: true })).toHaveValue('测试邻居');
+});
+
+
+test('sign out revokes the session after reloading', async ({ page }) => {
+  await register(page);
+  await page.getByRole('button', { name: '退出', exact: true }).click();
+  await expect(page.getByRole('link', { name: '我的资料', exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('link', { name: '我的资料', exact: true })).toHaveCount(0);
+  const response = await page.request.get('/api/v1/me');
+  expect(response.status()).toBe(401);
 });

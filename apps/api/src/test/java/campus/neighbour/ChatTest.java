@@ -101,4 +101,55 @@ class ChatTest {
     );
     verifyNoInteractions(db);
   }
+
+  @Test
+  void sendsTwentyCharactersWithServerSenderAndNextSequence() {
+    doReturn(Map.of("sequence", 7, "buyerId", "buyer", "sellerId", "seller"))
+      .when(chat)
+      .conversation("chat", true);
+    when(
+      db.optional(
+        "select * from messages where sender_id=? and client_message_id=?",
+        "buyer",
+        client
+      )
+    ).thenReturn(null);
+    when(db.one(eq("select * from messages where id=?"), anyString())).thenReturn(
+      Map.of("sequence", 8)
+    );
+    String text = "书".repeat(20);
+    assertEquals(
+      8,
+      chat
+        .send("chat", Map.of("clientMessageId", client, "kind", "TEXT", "text", text))
+        .get("sequence")
+    );
+    verify(db).exec(
+      eq(
+        "insert into messages(id,conversation_id,sender_id,client_message_id,sequence,kind,body,template_code,locale) values(?,?,?,?,?,?,?,?,?)"
+      ),
+      anyString(),
+      eq("chat"),
+      eq("buyer"),
+      eq(client),
+      eq(8L),
+      eq("TEXT"),
+      eq(text),
+      isNull(),
+      isNull()
+    );
+    verify(events).notify("seller", "MESSAGE_CREATED", "conversation", "chat");
+  }
+
+  @Test
+  void rejectsMixedHistoryCursorsBeforeQueryingMessages() {
+    doReturn(Map.of()).when(chat).conversation("chat", false);
+    assertEquals(
+      422,
+      assertThrows(Problem.class, () ->
+        chat.history("chat", Map.of("beforeCursor", "1", "afterCursor", "2"))
+      ).status
+    );
+    verifyNoInteractions(db);
+  }
 }
