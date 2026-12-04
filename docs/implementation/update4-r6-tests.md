@@ -29,7 +29,7 @@
 
 已重新读取 https://github.com/JianYhan/Campus-Neighbour/actions/runs/45124614966 的 jobs：backend、frontend、browser 均 success。但该 run 对应 Update3 的 81d63fc，不覆盖本轮修改。当前工作流仍包含前端 test/build/format、后端 verify、Docker 及浏览器测试；未基于猜测更改 CI。
 
-已确认：本地 E2E 服务器启动失败，Docker 未安装；这些不能证明 GitHub runner 同样失败。未确认：服务器退出的深层原因、最终 release 的 CI 稳定性。不能仅从 exit 1 推断业务缺陷或依赖 403。本轮尚未提交/推送，因此没有新 Actions 结果，不宣称 Update4 CI 全绿。
+已确认：本地 E2E 服务器启动失败，Docker 未安装；这些不能证明 GitHub runner 同样失败。未确认：服务器退出的深层原因、最终 release 的 CI 稳定性。不能仅从 exit 1 推断业务缺陷或依赖 403。该说明为本地阶段状态；最终远程结果见下方。
 
 ## 仍需收尾
 
@@ -43,3 +43,13 @@
 ## 首次远程执行与修正
 
 提交 2f11159 已推送；Actions https://github.com/JianYhan/Campus-Neighbour/actions/runs/47342131352：Backend/Frontend 通过，E2E 6 通过、1 失败。失败为新退出用例在刷新前断言资料入口立即消失超时；尚不能据此判定服务端会话失效失败。测试改为等待 logout POST 成功，再刷新验证页面和 /me 401，保留原本“刷新后失效”的目标，不修改业务逻辑。setup-java@v4 / Node20 action 弃用警告是非阻塞维护项。
+
+
+## Final CI evidence (2026-12-04)
+
+Test SHA: 3aa95a25654b89b41804823723617c9b29376bee.
+Run: https://github.com/JianYhan/Campus-Neighbour/actions/runs/47342738182
+
+Backend Maven verify: success. Frontend tests/build/format: success. Browser E2E: success, 7 passed (47.3s). These final results supersede the earlier pending remote-validation status. The first failing run and test-only fix remain documented above. Final release integration and R5 manual acceptance remain outstanding.
+
+Existing open PR: https://github.com/JianYhan/Campus-Neighbour/pull/5 . Its observed base was main; the expected base is feat/campus-neighbour-app. No duplicate PR or automatic merge. This follow-up changes documentation only.

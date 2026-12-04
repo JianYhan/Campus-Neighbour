@@ -140,3 +140,5 @@ R5/R6 分工沿用已确认记录：R5 主责人工计划、46 条 P0 执行、�
 自动回归门槛：Backend verify、Frontend test/build/format、browser E2E 均对同一最新提交通过；任何失败检查读取原始 job 日志，区分产品、测试和环境问题。修复缺陷补回归，环境失败不算有效 TDD Red。E2E 隔离账号，不用固定 sleep；预约时间采用相对未来值。发布前保留 Actions URL、日志/报告，记录跳过、阻塞和未修 bug；高影响权限、数据丢失与重复占用问题未关闭不得宣布验收。
 
 历史 CI run 45124614966 对 Update3 的 81d63fc 全绿，不能证明本轮未提交代码通过。当前本机仍没有 Docker；无法承诺“每次提交永远稳定”，需持续监测和复现不稳定项。现有业务测试仍有 Mock 权限拒绝等局限，真实参与者隔离、并发占用、事务回滚及持久化幂等继续以集成为准。
+
+Update4 final evidence: test SHA 3aa95a2, [Actions 47342738182](https://github.com/JianYhan/Campus-Neighbour/actions/runs/47342738182): Backend, Frontend and browser all success; E2E 7 passed. This supersedes the earlier pending Update4 CI status. Final release SHA and R5 manual acceptance require separate evidence.
