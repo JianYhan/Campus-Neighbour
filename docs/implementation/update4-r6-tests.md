@@ -39,3 +39,7 @@
 4. R7 提供可运行部署环境；性能、恢复演练、真实并发和手工视觉验收仍需对应证据。一次绿灯不等于持续稳定承诺。
 
 当前状态：自动化补充与策略文档完成，本地验证完成；最终 release/本轮远程 CI 验证待完成。未自动 push、创建 PR 或 merge。
+
+## 首次远程执行与修正
+
+提交 2f11159 已推送；Actions https://github.com/JianYhan/Campus-Neighbour/actions/runs/47342131352：Backend/Frontend 通过，E2E 6 通过、1 失败。失败为新退出用例在刷新前断言资料入口立即消失超时；尚不能据此判定服务端会话失效失败。测试改为等待 logout POST 成功，再刷新验证页面和 /me 401，保留原本“刷新后失效”的目标，不修改业务逻辑。setup-java@v4 / Node20 action 弃用警告是非阻塞维护项。

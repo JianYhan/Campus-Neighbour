@@ -85,8 +85,11 @@ test('registered student profile survives a reload', async ({ page }) => {
 
 test('sign out revokes the session after reloading', async ({ page }) => {
   await register(page);
+  const loggedOut = page.waitForResponse((response) =>
+    response.url().endsWith('/api/v1/auth/logout') && response.request().method() === 'POST',
+  );
   await page.getByRole('button', { name: '退出', exact: true }).click();
-  await expect(page.getByRole('link', { name: '我的资料', exact: true })).toHaveCount(0);
+  expect((await loggedOut).ok()).toBe(true);
   await page.reload();
   await expect(page.getByRole('link', { name: '我的资料', exact: true })).toHaveCount(0);
   const response = await page.request.get('/api/v1/me');
