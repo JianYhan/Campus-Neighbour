@@ -21,6 +21,8 @@ import {
   useWords,
   useAction,
   ErrorNotice,
+  FieldError,
+  ApiError,
   Status,
   Loading,
   Empty,
@@ -668,7 +670,7 @@ function TradeBoard({ id }: { id?: string }) {
       )}
       {q.isPending && <Loading />}
       <ErrorNotice error={q.error} />
-      <ErrorNotice error={action.error} />
+      <ErrorNotice error={action.error} context="trade" />
       {!id ? (
         <div className="stack">
           {q.data?.items?.map((t: Row) => (
@@ -770,11 +772,15 @@ function TradeBoard({ id }: { id?: string }) {
                   <input
                     required
                     aria-label={w('取消原因', 'Cancellation reason')}
+                    aria-invalid={
+                      action.error instanceof ApiError && !!action.error.fieldErrors.reason
+                    }
                     maxLength={300}
                     placeholder={w('取消原因', 'Cancellation reason')}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
+                  <FieldError field="reason" error={action.error} />
                   <button className="btn secondary" disabled={action.busy}>
                     {w('取消预约', 'Cancel reservation')}
                   </button>
@@ -806,12 +812,17 @@ function TradeBoard({ id }: { id?: string }) {
                         </option>
                       ))}
                     </select>
+                    <FieldError field="rating" error={action.error} />
                     <textarea
                       aria-label={w('评价内容', 'Review')}
+                      aria-invalid={
+                        action.error instanceof ApiError && !!action.error.fieldErrors.comment
+                      }
                       maxLength={300}
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                     />
+                    <FieldError field="comment" error={action.error} />
                     <button className="btn" disabled={action.busy}>
                       {w('提交评价', 'Submit review')}
                     </button>

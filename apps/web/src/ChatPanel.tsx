@@ -315,7 +315,7 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
               {w('预约', 'Reserve')}
             </button>
           </div>
-          <ErrorNotice error={action.error} />
+          <ErrorNotice error={action.error} context="trade" />
         </form>
       )}
     </>

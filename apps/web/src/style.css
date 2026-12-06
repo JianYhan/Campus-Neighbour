@@ -1677,3 +1677,10 @@ footer button {
     width: 100%;
   }
 }
+
+.field-error {
+  display: block;
+  margin-top: 0.25rem;
+  color: #914638;
+  font-size: 0.85em;
+}
