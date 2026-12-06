@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -95,6 +95,7 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
   const [olderError, setOlderError] = useState<unknown>(null);
   const [readError, setReadError] = useState<unknown>(null);
   const [readAttempt, setReadAttempt] = useState(0);
+  const historyRef = useRef<HTMLDivElement>(null);
   const historyKey = [`/conversations/${id}/history`, userId];
   const fetchMessages = (query: string) =>
     api<MessagePage>(`/conversations/${id}/messages?${query}`);
@@ -208,7 +209,18 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
           {w('重试标记已读', 'Retry read marker')}
         </button>
       )}
-      <div className="message-history" aria-label={w('聊天记录', 'Message history')}>
+      <div
+        className="message-history"
+        ref={historyRef}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          // 只有真的滚到顶部附近才补取，避免每次滚动都请求
+          if (el.scrollTop > 64) return;
+          if (!history.data?.beforeCursor || olderPending || history.isFetching) return;
+          void loadEarlier();
+        }}
+        aria-label={w('聊天记录', 'Message history')}
+      >
         {history.isPending && <Loading />}
         {history.data?.beforeCursor && (
           <button
