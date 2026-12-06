@@ -212,6 +212,11 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
       <div
         className="message-history"
         ref={historyRef}
+        // 读屏器把这里当成持续追加的日志：新消息播报一次，键盘 Tab 进来后可上下滚动
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        tabIndex={0}
         onScroll={(event) => {
           const el = event.currentTarget;
           // 只有真的滚到顶部附近才补取，避免每次滚动都请求

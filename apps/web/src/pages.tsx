@@ -333,15 +333,16 @@ function EditorForm({ id }: { id?: string }) {
               />
             </label>
             <div className="thumbs">
-              {images.map((i) => (
+              {images.map((i, index) => (
                 <button
                   type="button"
                   key={i.id}
                   title={w('移除', 'Remove')}
+                  aria-label={`${w('移除图片', 'Remove photo')} ${index + 1}`}
                   onClick={() => setImages(images.filter((x) => x.id !== i.id))}
                 >
                   <img src={i.url} alt="" />
-                  <span>×</span>
+                  <span aria-hidden="true">×</span>
                 </button>
               ))}
             </div>
