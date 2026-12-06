@@ -31,7 +31,7 @@ export function ChatPanel({ id }: { id?: string }) {
   const list = usePagedApi('/conversations?limit=20');
   return (
     <section className="page">
-      <h1>{w('消息', 'Your conversations')}</h1>
+      <h1>{w('消息', 'Your conversations', 'chat.title')}</h1>
       <div className={`chat-layout ${id ? 'has-thread' : 'no-thread'}`}>
         <aside className="panel conversation-list">
           {list.isPending && <Loading />}

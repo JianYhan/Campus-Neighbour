@@ -226,7 +226,7 @@ function EditorForm({ id }: { id?: string }) {
     <section className="page narrow">
       <div className="eyebrow">GIVE IT A NEW CHAPTER</div>
       <h1>
-        {id ? w('编辑商品', 'Edit your listing') : w('发布一件闲置', 'List something lovely')}
+        {id ? w('编辑商品', 'Edit your listing', 'listing.editTitle') : w('发布一件闲置', 'List something lovely')}
       </h1>
       <p className="muted">
         {w(
@@ -286,7 +286,7 @@ function EditorForm({ id }: { id?: string }) {
             </Field>
           </div>
           <div className="form-row">
-            <Field label={w('分类', 'Category')}>
+            <Field label={w('分类', 'Category', 'listing.categoryLabel')}>
               <select
                 required
                 value={form.categoryId}
@@ -499,7 +499,7 @@ function ProfileForm({ id }: { id?: string }) {
           {form.courses.map((c: Row, n: number) => (
             <div className="course-row" key={n}>
               <select
-                aria-label={w('课程', 'Course')}
+                aria-label={w('课程', 'Course', 'listing.courseLabel')}
                 disabled={!own}
                 value={c.courseId}
                 onChange={(e) =>
@@ -644,7 +644,7 @@ function TradeBoard({ id }: { id?: string }) {
   const [reason, setReason] = useState('');
   return (
     <section className="page narrow">
-      <h1>{w('我的交易', 'Your trades')}</h1>
+      <h1>{w('我的交易', 'Your trades', 'trade.title')}</h1>
       {!id && (
         <div className="list-filters">
           <Field label={w('交易类型', 'Trade type')}>
@@ -652,7 +652,7 @@ function TradeBoard({ id }: { id?: string }) {
               <option value="">{w('全部交易', 'All trades')}</option>
               <option value="buyer">{w('我买入的', 'Purchases')}</option>
               <option value="seller">{w('我卖出的', 'Sales')}</option>
-              <option value="swap">{w('以物换物', 'Swaps')}</option>
+              <option value="swap">{w('以物换物', 'Swaps', 'trade.filter.swap')}</option>
             </select>
           </Field>
           <Field label={w('交易状态', 'Trade status')}>
@@ -711,7 +711,7 @@ function TradeBoard({ id }: { id?: string }) {
                 </div>
               ))}
               <p>
-                {w('面交地点', 'Meeting at')}: {t.meetingLocation}
+                {w('面交地点', 'Meeting at', 'trade.meetingAt')}: {t.meetingLocation}
                 <br />
                 {new Date(t.meetingAt).toLocaleString()}
               </p>

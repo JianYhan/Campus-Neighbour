@@ -482,18 +482,18 @@ function Marketplace() {
           </div>
           <div className="secondary-filters">
             <select
-              aria-label={w('楼栋', 'Building')}
+              aria-label={w('楼栋', 'Building', 'filter.building')}
               value={building}
               onChange={(e) => {
                 setBuilding(e.target.value);
                 setCursor('0');
               }}
             >
-              <option value="">{w('全部楼栋', 'All halls')}</option>
+              <option value="">{w('全部楼栋', 'All halls', 'filter.allHalls')}</option>
               {options(buildings.data)}
             </select>
             <select
-              aria-label={w('课程', 'Course')}
+              aria-label={w('课程', 'Course', 'filter.course')}
               value={course}
               onChange={(e) => {
                 setCourse(e.target.value);

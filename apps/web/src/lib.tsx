@@ -4,14 +4,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import zhCN from './locales/zh-CN.json';
+import en from './locales/en.json';
 // Boundary type for the documented JSON API; domain-specific values are validated by the server.
 export type Row = Record<string, any>;
 i18n.use(initReactI18next).init({
   lng: localStorage.getItem('campus-language') || 'zh-CN',
   fallbackLng: 'zh-CN',
   resources: {
-    'zh-CN': { translation: { brand: '校园邻里' } },
-    en: { translation: { brand: 'Campus Neighbour' } },
+    'zh-CN': { translation: { brand: '校园邻里', ...zhCN } },
+    en: { translation: { brand: 'Campus Neighbour', ...en } },
   },
   interpolation: { escapeValue: false },
 });
@@ -40,8 +42,13 @@ export const usePreferences = create(
   ),
 );
 export function useWords() {
-  const en = usePreferences((s) => s.locale) === 'en';
-  return (zh: string, enText: string) => (en ? enText : zh);
+  const locale = usePreferences((s) => s.locale);
+  // key 可显式指定，用于同一中文在不同语境需要不同英文的情况（如「消息」导航 /「会话列表」标题）。
+  return (zh: string, enText: string, key?: string) => {
+    const id = key ?? zh;
+    if (i18n.exists(id, { lng: locale })) return i18n.getFixedT(locale)(id);
+    return locale === 'en' ? enText : zh;
+  };
 }
 let csrf = '';
 export class ApiError extends Error {
