@@ -52,3 +52,41 @@ it('isolates draft and failed retry when the conversation changes', async () => 
     expect(secondSend).toHaveBeenCalledWith(expect.objectContaining({ text: 'Only for second' })),
   );
 });
+
+
+it('restores the draft when the same conversation unmounts and comes back', () => {
+  const send = vi.fn().mockResolvedValue(undefined);
+  const view = render(<ChatComposer locale="en" conversationId="a" send={send} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'unfinished sentence' } });
+  view.unmount();
+  render(<ChatComposer locale="en" conversationId="a" send={send} />);
+  expect(screen.getByRole('textbox')).toHaveValue('unfinished sentence');
+});
+
+it('restores the retry entry of a failed message for the same conversation', async () => {
+  const send = vi.fn().mockRejectedValue(new Error('offline'));
+  const view = render(<ChatComposer locale="en" conversationId="a" send={send} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  await screen.findByRole('button', { name: 'Retry' });
+  view.unmount();
+  render(<ChatComposer locale="en" conversationId="a" send={send} />);
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+});
+
+it('keeps a prepared template message after switching conversations and back', async () => {
+  const send = vi.fn().mockResolvedValue(undefined);
+  const view = render(<ChatComposer locale="en" conversationId="a" send={send} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Ask price' }));
+  view.rerender(<ChatComposer locale="en" conversationId="b" send={send} />);
+  expect(screen.getByRole('textbox')).toHaveValue('');
+  view.rerender(<ChatComposer locale="en" conversationId="a" send={send} />);
+  expect(screen.getByRole('textbox')).toHaveValue('What is the price?');
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'TEMPLATE', templateCode: 'ASK_PRICE' }),
+    ),
+  );
+});
+

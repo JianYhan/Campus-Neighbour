@@ -187,3 +187,16 @@ it('blocks cached conversation content when access is revoked', async () => {
   expect(screen.queryByText('Hello first')).not.toBeInTheDocument();
   expect(screen.getByRole('alert')).toBeInTheDocument();
 });
+
+it('exposes the history as a keyboard-scrollable live log', async () => {
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ChatPanel id="archived" />
+    </QueryClientProvider>,
+  );
+  await screen.findByText('Hello archived');
+  const log = screen.getByRole('log', { name: 'Message history' });
+  expect(log).toHaveAttribute('aria-live', 'polite');
+  expect(log).toHaveAttribute('aria-relevant', 'additions');
+  expect(log).toHaveAttribute('tabindex', '0');
+});

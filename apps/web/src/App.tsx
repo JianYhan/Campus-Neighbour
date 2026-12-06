@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   ArrowUpRight,
@@ -47,6 +47,18 @@ export function App() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [menu, setMenu] = useState(false);
   const [page, id] = pathname.split('/').filter(Boolean);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    // 移动端菜单是按下展开的，键盘用户要能用 Esc 收起，且焦点回到触发按钮
+    if (!menu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenu(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menu]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', prefs.dark);
     document.documentElement.lang = prefs.locale;
@@ -82,6 +94,9 @@ export function App() {
   ];
   return (
     <div className="app">
+      <a href="#main" className="skip-link">
+        {w('跳到主要内容', 'Skip to main content')}
+      </a>
       <header className="site-header">
         <Link to="/" className="brand">
           <span className="brand-icon">
@@ -159,6 +174,7 @@ export function App() {
             {w('发布闲置', 'List an item')}
           </Link>
           <button
+            ref={menuButton}
             className="mobile-menu icon-btn"
             aria-label={w('菜单', 'Menu')}
             aria-expanded={menu}
@@ -169,7 +185,7 @@ export function App() {
           </button>
         </div>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         {!page ? (
           <Marketplace />
         ) : page === 'listings' && id ? (
@@ -482,18 +498,18 @@ function Marketplace() {
           </div>
           <div className="secondary-filters">
             <select
-              aria-label={w('楼栋', 'Building')}
+              aria-label={w('楼栋', 'Building', 'filter.building')}
               value={building}
               onChange={(e) => {
                 setBuilding(e.target.value);
                 setCursor('0');
               }}
             >
-              <option value="">{w('全部楼栋', 'All halls')}</option>
+              <option value="">{w('全部楼栋', 'All halls', 'filter.allHalls')}</option>
               {options(buildings.data)}
             </select>
             <select
-              aria-label={w('课程', 'Course')}
+              aria-label={w('课程', 'Course', 'filter.course')}
               value={course}
               onChange={(e) => {
                 setCourse(e.target.value);
@@ -585,8 +601,13 @@ function Listing({ id }: { id: string }) {
           </div>
           <div className="thumbs">
             {l.images?.map((i: Row, n: number) => (
-              <button key={i.id} onClick={() => setPicture(n)}>
-                <img src={i.url} alt={`${n + 1}`} />
+              <button
+                key={i.id}
+                onClick={() => setPicture(n)}
+                aria-label={`${w('查看图片', 'View photo')} ${n + 1}`}
+                aria-current={picture === n ? 'true' : undefined}
+              >
+                <img src={i.url} alt="" />
               </button>
             ))}
           </div>
