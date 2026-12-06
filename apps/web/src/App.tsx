@@ -329,14 +329,15 @@ function Marketplace() {
   const [sort, setSort] = useState(initial.get('sort') || 'NEWEST');
   const [min, setMin] = useState(initial.get('min') || '');
   const [max, setMax] = useState(initial.get('max') || '');
-  const [cursor, setCursor] = useState('0');
+  const [cursor, setCursor] = useState('');
   const categories = useApi('/dictionaries/categories');
   const buildings = useApi('/dictionaries/buildings');
   const courses = useApi('/dictionaries/courses');
   const params = new URLSearchParams({
     q,
     sort,
-    cursor,
+    // 游标对客户端不透明：第一页不带 cursor，避免依赖服务端的容错
+    ...(cursor ? { cursor } : {}),
     ...(category ? { categoryId: category } : {}),
     ...(building ? { buildingId: building } : {}),
     ...(course ? { courseId: course } : {}),
@@ -455,7 +456,7 @@ function Marketplace() {
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
           </div>
@@ -464,7 +465,7 @@ function Marketplace() {
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
-              setCursor('0');
+              setCursor('');
             }}
           >
             <option value="NEWEST">{w('最新发布', 'Newest first')}</option>
@@ -478,7 +479,7 @@ function Marketplace() {
               className={!category ? 'chip selected' : 'chip'}
               onClick={() => {
                 setCategory('');
-                setCursor('0');
+                setCursor('');
               }}
             >
               {w('全部好物', 'All finds')}
@@ -489,7 +490,7 @@ function Marketplace() {
                 className={category === d.id ? 'chip selected' : 'chip'}
                 onClick={() => {
                   setCategory(d.id);
-                  setCursor('0');
+                  setCursor('');
                 }}
               >
                 {d[locale === 'en' ? 'nameEn' : 'nameZh']}
@@ -502,7 +503,7 @@ function Marketplace() {
               value={building}
               onChange={(e) => {
                 setBuilding(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             >
               <option value="">{w('全部楼栋', 'All halls', 'filter.allHalls')}</option>
@@ -513,7 +514,7 @@ function Marketplace() {
               value={course}
               onChange={(e) => {
                 setCourse(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             >
               <option value="">{w('全部课程', 'All courses')}</option>
@@ -528,7 +529,7 @@ function Marketplace() {
               value={min}
               onChange={(e) => {
                 setMin(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
             <input
@@ -540,7 +541,7 @@ function Marketplace() {
               value={max}
               onChange={(e) => {
                 setMax(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
           </div>
@@ -558,8 +559,8 @@ function Marketplace() {
           <Empty />
         )}
         <div className="pagination">
-          {cursor !== '0' && (
-            <button className="chip" onClick={() => setCursor('0')}>
+          {cursor !== '' && (
+            <button className="chip" onClick={() => setCursor('')}>
               {w('回到第一页', 'First page')}
             </button>
           )}
