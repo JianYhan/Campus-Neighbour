@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
+import { useDrafts } from './chat-drafts';
+
 // Node 25 exposes an incomplete localStorage without a configured storage file.
 if (typeof globalThis.localStorage?.getItem !== 'function') {
   const storage = new Map<string, string>();
@@ -11,4 +13,6 @@ if (typeof globalThis.localStorage?.getItem !== 'function') {
     clear: () => storage.clear(),
   });
 }
+
+beforeEach(() => useDrafts.setState({ drafts: {}, failed: {} }));
 afterEach(cleanup);
