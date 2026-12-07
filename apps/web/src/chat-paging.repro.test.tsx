@@ -70,7 +70,10 @@ beforeEach(() => {
       if (p === '/conversations/big')
         return Response.json({
           data: {
-            id: 'big', buyerId: 'buyer', sellerId: 'seller', listingId: 'l1',
+            id: 'big',
+            buyerId: 'buyer',
+            sellerId: 'seller',
+            listingId: 'l1',
             otherUser: { nickname: 'Seller' },
             listingSummary: { title: 'Item', priceMinor: 200 },
           },
