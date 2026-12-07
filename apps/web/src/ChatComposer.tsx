@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { countCharacters, validMessage } from './chat-rules';
+import { useDrafts } from './chat-drafts';
+
 export function ChatComposer({
   locale,
   send,
@@ -9,22 +11,37 @@ export function ChatComposer({
   send: (body: Record<string, string>) => Promise<void>;
   conversationId?: string;
 }) {
-  return <Composer key={conversationId || 'conversation'} locale={locale} send={send} />;
+  return (
+    <Composer
+      key={conversationId || 'conversation'}
+      locale={locale}
+      send={send}
+      conversationId={conversationId}
+    />
+  );
 }
 
 function Composer({
   locale,
   send,
+  conversationId,
 }: {
   locale: string;
   send: (body: Record<string, string>) => Promise<void>;
+  conversationId?: string;
 }) {
   const en = locale === 'en';
-  const [text, setText] = useState('');
-  const [template, setTemplate] = useState('');
-  const [templateLocale, setTemplateLocale] = useState(locale);
+  const slot = conversationId || 'conversation';
+  const draft = useDrafts((s) => s.drafts[slot]);
+  const failed = useDrafts((s) => s.failed[slot] ?? null);
+  const writeDraft = useDrafts((s) => s.writeDraft);
+  const setFailed = useDrafts((s) => s.setFailed);
+  const clearDraft = useDrafts((s) => s.clearDraft);
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState<Record<string, string> | null>(null);
+
+  const text = draft?.text ?? '';
+  const template = draft?.template ?? '';
+  const templateLocale = draft?.templateLocale || locale;
   const templates = [
     ['ASK_PRICE', en ? 'Ask price' : '问价格', en ? 'What is the price?' : '请问价格是多少？'],
     [
@@ -38,6 +55,7 @@ function Composer({
       en ? 'Where can we meet?' : '请问在哪里交易？',
     ],
   ];
+
   async function submit(retry?: Record<string, string>) {
     const body = retry ?? {
       clientMessageId: crypto.randomUUID(),
@@ -47,15 +65,16 @@ function Composer({
     setPending(true);
     try {
       await send(body);
-      setText('');
-      setTemplate('');
-      setFailed(null);
+      clearDraft(slot);
+      setFailed(slot, null);
     } catch {
-      setFailed(body);
+      // 失败时保留草稿，只记录可重试的请求体
+      setFailed(slot, body);
     } finally {
       setPending(false);
     }
   }
+
   return (
     <div className="composer">
       <div className="flex flex-wrap gap-2">
@@ -64,11 +83,7 @@ function Composer({
             key={code}
             disabled={pending || !!failed}
             className="chip"
-            onClick={() => {
-              setTemplate(code);
-              setTemplateLocale(locale);
-              setText(value);
-            }}
+            onClick={() => writeDraft(slot, { template: code, templateLocale: locale, text: value })}
           >
             {label}
           </button>
@@ -76,10 +91,7 @@ function Composer({
         <button
           className="chip"
           disabled={pending || !!failed}
-          onClick={() => {
-            setTemplate('');
-            setText('');
-          }}
+          onClick={() => writeDraft(slot, { template: '', text: '' })}
         >
           {en ? 'Free chat' : '自由聊天'}
         </button>
@@ -90,10 +102,7 @@ function Composer({
           placeholder={en ? 'Write a short message…' : '说点什么…'}
           value={text}
           disabled={pending || !!failed}
-          onChange={(e) => {
-            setText(e.target.value);
-            setTemplate('');
-          }}
+          onChange={(e) => writeDraft(slot, { text: e.target.value, template: '' })}
         />
         <button
           className="btn"

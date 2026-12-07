@@ -21,6 +21,8 @@ import {
   useWords,
   useAction,
   ErrorNotice,
+  FieldError,
+  ApiError,
   Status,
   Loading,
   Empty,
@@ -224,7 +226,7 @@ function EditorForm({ id }: { id?: string }) {
     <section className="page narrow">
       <div className="eyebrow">GIVE IT A NEW CHAPTER</div>
       <h1>
-        {id ? w('编辑商品', 'Edit your listing') : w('发布一件闲置', 'List something lovely')}
+        {id ? w('编辑商品', 'Edit your listing', 'listing.editTitle') : w('发布一件闲置', 'List something lovely')}
       </h1>
       <p className="muted">
         {w(
@@ -284,7 +286,7 @@ function EditorForm({ id }: { id?: string }) {
             </Field>
           </div>
           <div className="form-row">
-            <Field label={w('分类', 'Category')}>
+            <Field label={w('分类', 'Category', 'listing.categoryLabel')}>
               <select
                 required
                 value={form.categoryId}
@@ -331,15 +333,16 @@ function EditorForm({ id }: { id?: string }) {
               />
             </label>
             <div className="thumbs">
-              {images.map((i) => (
+              {images.map((i, index) => (
                 <button
                   type="button"
                   key={i.id}
                   title={w('移除', 'Remove')}
+                  aria-label={`${w('移除图片', 'Remove photo')} ${index + 1}`}
                   onClick={() => setImages(images.filter((x) => x.id !== i.id))}
                 >
                   <img src={i.url} alt="" />
-                  <span>×</span>
+                  <span aria-hidden="true">×</span>
                 </button>
               ))}
             </div>
@@ -497,7 +500,7 @@ function ProfileForm({ id }: { id?: string }) {
           {form.courses.map((c: Row, n: number) => (
             <div className="course-row" key={n}>
               <select
-                aria-label={w('课程', 'Course')}
+                aria-label={w('课程', 'Course', 'listing.courseLabel')}
                 disabled={!own}
                 value={c.courseId}
                 onChange={(e) =>
@@ -642,7 +645,7 @@ function TradeBoard({ id }: { id?: string }) {
   const [reason, setReason] = useState('');
   return (
     <section className="page narrow">
-      <h1>{w('我的交易', 'Your trades')}</h1>
+      <h1>{w('我的交易', 'Your trades', 'trade.title')}</h1>
       {!id && (
         <div className="list-filters">
           <Field label={w('交易类型', 'Trade type')}>
@@ -650,7 +653,7 @@ function TradeBoard({ id }: { id?: string }) {
               <option value="">{w('全部交易', 'All trades')}</option>
               <option value="buyer">{w('我买入的', 'Purchases')}</option>
               <option value="seller">{w('我卖出的', 'Sales')}</option>
-              <option value="swap">{w('以物换物', 'Swaps')}</option>
+              <option value="swap">{w('以物换物', 'Swaps', 'trade.filter.swap')}</option>
             </select>
           </Field>
           <Field label={w('交易状态', 'Trade status')}>
@@ -668,7 +671,7 @@ function TradeBoard({ id }: { id?: string }) {
       )}
       {q.isPending && <Loading />}
       <ErrorNotice error={q.error} />
-      <ErrorNotice error={action.error} />
+      <ErrorNotice error={action.error} context="trade" />
       {!id ? (
         <div className="stack">
           {q.data?.items?.map((t: Row) => (
@@ -709,7 +712,7 @@ function TradeBoard({ id }: { id?: string }) {
                 </div>
               ))}
               <p>
-                {w('面交地点', 'Meeting at')}: {t.meetingLocation}
+                {w('面交地点', 'Meeting at', 'trade.meetingAt')}: {t.meetingLocation}
                 <br />
                 {new Date(t.meetingAt).toLocaleString()}
               </p>
@@ -770,11 +773,15 @@ function TradeBoard({ id }: { id?: string }) {
                   <input
                     required
                     aria-label={w('取消原因', 'Cancellation reason')}
+                    aria-invalid={
+                      action.error instanceof ApiError && !!action.error.fieldErrors.reason
+                    }
                     maxLength={300}
                     placeholder={w('取消原因', 'Cancellation reason')}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                   />
+                  <FieldError field="reason" error={action.error} />
                   <button className="btn secondary" disabled={action.busy}>
                     {w('取消预约', 'Cancel reservation')}
                   </button>
@@ -806,12 +813,17 @@ function TradeBoard({ id }: { id?: string }) {
                         </option>
                       ))}
                     </select>
+                    <FieldError field="rating" error={action.error} />
                     <textarea
                       aria-label={w('评价内容', 'Review')}
+                      aria-invalid={
+                        action.error instanceof ApiError && !!action.error.fieldErrors.comment
+                      }
                       maxLength={300}
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                     />
+                    <FieldError field="comment" error={action.error} />
                     <button className="btn" disabled={action.busy}>
                       {w('提交评价', 'Submit review')}
                     </button>
