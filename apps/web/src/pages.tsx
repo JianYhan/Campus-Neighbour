@@ -226,7 +226,9 @@ function EditorForm({ id }: { id?: string }) {
     <section className="page narrow">
       <div className="eyebrow">GIVE IT A NEW CHAPTER</div>
       <h1>
-        {id ? w('编辑商品', 'Edit your listing', 'listing.editTitle') : w('发布一件闲置', 'List something lovely')}
+        {id
+          ? w('编辑商品', 'Edit your listing', 'listing.editTitle')
+          : w('发布一件闲置', 'List something lovely')}
       </h1>
       <p className="muted">
         {w(
