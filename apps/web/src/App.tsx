@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
   ArrowUpRight,
@@ -47,6 +47,18 @@ export function App() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [menu, setMenu] = useState(false);
   const [page, id] = pathname.split('/').filter(Boolean);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    // 移动端菜单是按下展开的，键盘用户要能用 Esc 收起，且焦点回到触发按钮
+    if (!menu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenu(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menu]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', prefs.dark);
     document.documentElement.lang = prefs.locale;
@@ -82,6 +94,9 @@ export function App() {
   ];
   return (
     <div className="app">
+      <a href="#main" className="skip-link">
+        {w('跳到主要内容', 'Skip to main content')}
+      </a>
       <header className="site-header">
         <Link to="/" className="brand">
           <span className="brand-icon">
@@ -136,16 +151,7 @@ export function App() {
               >
                 <Bell size={18} />
               </Link>
-              <Link to="/profile" style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '36px',
-                height: '36px',
-                minWidth: '36px',
-                marginRight: '20px',
-                borderRadius: '50%',
-              }} className="avatar" aria-label={w('我的资料', 'My profile')}>
+              <Link to="/profile" className="avatar" aria-label={w('我的资料', 'My profile')}>
                 {me.data.nickname?.slice(0, 1)}
               </Link>
             </>
@@ -159,6 +165,7 @@ export function App() {
             {w('发布闲置', 'List an item')}
           </Link>
           <button
+            ref={menuButton}
             className="mobile-menu icon-btn"
             aria-label={w('菜单', 'Menu')}
             aria-expanded={menu}
@@ -169,7 +176,7 @@ export function App() {
           </button>
         </div>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         {!page ? (
           <Marketplace />
         ) : page === 'listings' && id ? (
@@ -313,14 +320,15 @@ function Marketplace() {
   const [sort, setSort] = useState(initial.get('sort') || 'NEWEST');
   const [min, setMin] = useState(initial.get('min') || '');
   const [max, setMax] = useState(initial.get('max') || '');
-  const [cursor, setCursor] = useState('0');
+  const [cursor, setCursor] = useState('');
   const categories = useApi('/dictionaries/categories');
   const buildings = useApi('/dictionaries/buildings');
   const courses = useApi('/dictionaries/courses');
   const params = new URLSearchParams({
     q,
     sort,
-    cursor,
+    // 游标对客户端不透明：第一页不带 cursor，避免依赖服务端的容错
+    ...(cursor ? { cursor } : {}),
     ...(category ? { categoryId: category } : {}),
     ...(building ? { buildingId: building } : {}),
     ...(course ? { courseId: course } : {}),
@@ -439,7 +447,7 @@ function Marketplace() {
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
           </div>
@@ -448,7 +456,7 @@ function Marketplace() {
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
-              setCursor('0');
+              setCursor('');
             }}
           >
             <option value="NEWEST">{w('最新发布', 'Newest first')}</option>
@@ -462,7 +470,7 @@ function Marketplace() {
               className={!category ? 'chip selected' : 'chip'}
               onClick={() => {
                 setCategory('');
-                setCursor('0');
+                setCursor('');
               }}
             >
               {w('全部好物', 'All finds')}
@@ -473,7 +481,7 @@ function Marketplace() {
                 className={category === d.id ? 'chip selected' : 'chip'}
                 onClick={() => {
                   setCategory(d.id);
-                  setCursor('0');
+                  setCursor('');
                 }}
               >
                 {d[locale === 'en' ? 'nameEn' : 'nameZh']}
@@ -482,22 +490,22 @@ function Marketplace() {
           </div>
           <div className="secondary-filters">
             <select
-              aria-label={w('楼栋', 'Building')}
+              aria-label={w('楼栋', 'Building', 'filter.building')}
               value={building}
               onChange={(e) => {
                 setBuilding(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             >
-              <option value="">{w('全部楼栋', 'All halls')}</option>
+              <option value="">{w('全部楼栋', 'All halls', 'filter.allHalls')}</option>
               {options(buildings.data)}
             </select>
             <select
-              aria-label={w('课程', 'Course')}
+              aria-label={w('课程', 'Course', 'filter.course')}
               value={course}
               onChange={(e) => {
                 setCourse(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             >
               <option value="">{w('全部课程', 'All courses')}</option>
@@ -512,7 +520,7 @@ function Marketplace() {
               value={min}
               onChange={(e) => {
                 setMin(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
             <input
@@ -524,7 +532,7 @@ function Marketplace() {
               value={max}
               onChange={(e) => {
                 setMax(e.target.value);
-                setCursor('0');
+                setCursor('');
               }}
             />
           </div>
@@ -542,8 +550,8 @@ function Marketplace() {
           <Empty />
         )}
         <div className="pagination">
-          {cursor !== '0' && (
-            <button className="chip" onClick={() => setCursor('0')}>
+          {cursor !== '' && (
+            <button className="chip" onClick={() => setCursor('')}>
               {w('回到第一页', 'First page')}
             </button>
           )}
@@ -585,8 +593,13 @@ function Listing({ id }: { id: string }) {
           </div>
           <div className="thumbs">
             {l.images?.map((i: Row, n: number) => (
-              <button key={i.id} onClick={() => setPicture(n)}>
-                <img src={i.url} alt={`${n + 1}`} />
+              <button
+                key={i.id}
+                onClick={() => setPicture(n)}
+                aria-label={`${w('查看图片', 'View photo')} ${n + 1}`}
+                aria-current={picture === n ? 'true' : undefined}
+              >
+                <img src={i.url} alt="" />
               </button>
             ))}
           </div>

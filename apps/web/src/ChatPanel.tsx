@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
@@ -31,7 +31,7 @@ export function ChatPanel({ id }: { id?: string }) {
   const list = usePagedApi('/conversations?limit=20');
   return (
     <section className="page">
-      <h1>{w('消息', 'Your conversations')}</h1>
+      <h1>{w('消息', 'Your conversations', 'chat.title')}</h1>
       <div className={`chat-layout ${id ? 'has-thread' : 'no-thread'}`}>
         <aside className="panel conversation-list">
           {list.isPending && <Loading />}
@@ -95,6 +95,7 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
   const [olderError, setOlderError] = useState<unknown>(null);
   const [readError, setReadError] = useState<unknown>(null);
   const [readAttempt, setReadAttempt] = useState(0);
+  const historyRef = useRef<HTMLDivElement>(null);
   const historyKey = [`/conversations/${id}/history`, userId];
   const fetchMessages = (query: string) =>
     api<MessagePage>(`/conversations/${id}/messages?${query}`);
@@ -208,7 +209,23 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
           {w('重试标记已读', 'Retry read marker')}
         </button>
       )}
-      <div className="message-history" aria-label={w('聊天记录', 'Message history')}>
+      <div
+        className="message-history"
+        ref={historyRef}
+        // 读屏器把这里当成持续追加的日志：新消息播报一次，键盘 Tab 进来后可上下滚动
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        tabIndex={0}
+        onScroll={(event) => {
+          const el = event.currentTarget;
+          // 只有真的滚到顶部附近才补取，避免每次滚动都请求
+          if (el.scrollTop > 64) return;
+          if (!history.data?.beforeCursor || olderPending || history.isFetching) return;
+          void loadEarlier();
+        }}
+        aria-label={w('聊天记录', 'Message history')}
+      >
         {history.isPending && <Loading />}
         {history.data?.beforeCursor && (
           <button
@@ -315,7 +332,7 @@ function ConversationThread({ id, userId }: { id: string; userId: string }) {
               {w('预约', 'Reserve')}
             </button>
           </div>
-          <ErrorNotice error={action.error} />
+          <ErrorNotice error={action.error} context="trade" />
         </form>
       )}
     </>

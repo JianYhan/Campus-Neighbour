@@ -162,7 +162,7 @@ it('keeps a draft when background conversation refresh fails temporarily', async
   await act(async () => {
     await queryClient.invalidateQueries({ queryKey: ['/conversations/first'] });
   });
-  expect(screen.getByRole('alert')).toHaveTextContent('temporarily unavailable');
+  expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable');
   expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Unsaved hello');
   conversationError = null;
   fireEvent.click(screen.getByRole('button', { name: 'Retry conversation' }));
@@ -186,4 +186,17 @@ it('blocks cached conversation content when access is revoked', async () => {
   );
   expect(screen.queryByText('Hello first')).not.toBeInTheDocument();
   expect(screen.getByRole('alert')).toBeInTheDocument();
+});
+
+it('exposes the history as a keyboard-scrollable live log', async () => {
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ChatPanel id="archived" />
+    </QueryClientProvider>,
+  );
+  await screen.findByText('Hello archived');
+  const log = screen.getByRole('log', { name: 'Message history' });
+  expect(log).toHaveAttribute('aria-live', 'polite');
+  expect(log).toHaveAttribute('aria-relevant', 'additions');
+  expect(log).toHaveAttribute('tabindex', '0');
 });

@@ -290,7 +290,7 @@ function AdminSection({ tab, kind }: { tab: Tab; kind: string }) {
                         : w('限制', 'Restrict')
                       : row.moderationStatus === 'HIDDEN'
                         ? w('恢复展示', 'Restore visibility')
-                        : w('隐藏商品', 'Hide listing')}
+                        : w('隐藏商品', 'Hide listing', 'admin.listing.hide')}
                   </button>
                 )}
                 {tab === 'users' && row.role === 'ADMIN' && (
@@ -655,7 +655,7 @@ function AdminEditor({
           checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)}
         />
-        {w('启用', 'Enabled')}
+        {w('启用', 'Enabled', 'admin.dictionary.enabled')}
       </label>
       <div className="flex gap-2">
         <button className="btn" disabled={busy || choicesLoading}>
