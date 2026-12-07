@@ -62,6 +62,8 @@ DEMO_DATA_ENABLED=true DEMO_PASSWORD='Campus-demo-2026!' ./mvnw spring-boot:run
 
 数据库、Redis使用Compose数据卷，图片默认保存于后端工作目录的`.data/uploads`。停止容器不会自动清空数据。完整配置、容器运行及恢复说明见[运行指南](docs/operations.md)。
 
+R7 已在 macOS 验证本地启动、登录及商品查看。其他成员独立复现、部署平台、域名及生产配置仍待确认。
+
 ## 测试与TDD
 
 采用**Red → Green → Refactor**。先写失败测试，再实现，再重构；修复问题先补复现测试。[TDD记录及实际验证结果](docs/implementation/README.md#验证记录)区分了已执行检查和待执行内容。
@@ -110,8 +112,8 @@ docs/           需求、设计、接口、测试与运行资料
 | 7 | [测试计划与验收记录](docs/testing.md) | 需求追踪和测试计划 |
 | 8 | [部署运行与用户说明](docs/operations.md) | 实际启动步骤及用户操作 |
 
-先看[团队阅读版](docs/team-guide.md)和页面设计，再按参与内容阅读其他文档。负责人和审核人仍待填写。设计初稿与代码存在的具体差异在[实施记录](docs/implementation/README.md)集中说明，不能把初稿中所有计划理解为已经验证。
+先看[团队阅读版](docs/team-guide.md)和页面设计，再查阅[九人分工与项目协作手册](docs/team-workflow.md)中的岗位负责人、首轮任务和交接流程。具体任务审核人仍待确认。设计初稿与代码存在的具体差异在[实施记录](docs/implementation/README.md)集中说明，不能把初稿中所有计划理解为已经验证。
 
-辅助材料：[申报书](docs/proposal.md) · [技术评审背景](docs/technology-review.md) · [路线](docs/document-roadmap.md) · [修改记录](docs/changes.md)。
+辅助材料：[申报书](docs/proposal.md) · [申报书与四份课件的对应说明](docs/proposal-course-alignment.md) · [技术评审背景](docs/technology-review.md) · [路线](docs/document-roadmap.md) · [修改记录](docs/changes.md)。
 
 导出文件：[申报书Word](docs/downloads/Campus_Neighbour_Proposal.docx) · [申报书PDF](docs/downloads/Campus_Neighbour_Proposal.pdf) · [需求Word v0.2](docs/downloads/Campus_Neighbour_SRS.docx)。这些导出保留需求评审版本，不含本次代码实施记录。

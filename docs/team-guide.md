@@ -60,6 +60,8 @@
 
 ## 不同成员怎样使用这些文档
 
+具体九人岗位、每人先做什么以及成果交给谁，见[九人分工与项目协作手册](team-workflow.md)。岗位名单已确定：R1 YUHAN JIAO、R2 RUIYU GONG、R3 YIAYI WU、R4 JIAYI ZHENG、R5 HAN HUANG、R6 ZIYE JIANG、R7 RUIJIE LI、R8 JUNYU PAN、R9 LU LIU。按各自岗位先领取一项小任务，后续调整共同记录。
+
 | 工作 | 阅读重点 | 可以交付的成果 |
 | --- | --- | --- |
 | 页面和体验设计 | 使用流程、页面、提示和错误情况 | 原型、页面说明、中文英文文案 |

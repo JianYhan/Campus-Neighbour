@@ -1,8 +1,12 @@
 # Campus Neighbour 接口契约
 
+<<<<<<< feat/campus-neighbour-app
 > **2026-09-19 实施更新：** 已有真实接口和Swagger入口`http://localhost:8080/docs`，OpenAPI导出见[openapi.json](openapi.json)。分页、字段错误及会话详情已在[第二轮](../implementation/iteration-2.md)补齐；商品完整表单编辑和schema精度仍有限制。下文为设计契约，不能把所有计划参数当作均已实现。
 
 版本：v0.1 完整初稿｜日期：2026年9月18日｜负责人、审核人：待填写。
+=======
+版本：v0.1 完整初稿｜日期：2026年9月18日｜负责人：RUIYU GONG（R2）；技术把关：YUHAN JIAO（R1）；具体任务审核人：待填写。
+>>>>>>> main
 
 状态：人工设计契约与实际接口并行维护；实际差异见实施记录。具体业务默认值为建议基线；TDD开发方式已由项目发起人明确采用。
 
