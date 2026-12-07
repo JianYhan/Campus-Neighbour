@@ -83,7 +83,9 @@ function Composer({
             key={code}
             disabled={pending || !!failed}
             className="chip"
-            onClick={() => writeDraft(slot, { template: code, templateLocale: locale, text: value })}
+            onClick={() =>
+              writeDraft(slot, { template: code, templateLocale: locale, text: value })
+            }
           >
             {label}
           </button>
