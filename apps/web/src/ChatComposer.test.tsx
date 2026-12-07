@@ -53,7 +53,6 @@ it('isolates draft and failed retry when the conversation changes', async () => 
   );
 });
 
-
 it('restores the draft when the same conversation unmounts and comes back', () => {
   const send = vi.fn().mockResolvedValue(undefined);
   const view = render(<ChatComposer locale="en" conversationId="a" send={send} />);
@@ -89,4 +88,3 @@ it('keeps a prepared template message after switching conversations and back', a
     ),
   );
 });
-
