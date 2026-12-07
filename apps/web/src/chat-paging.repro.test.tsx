@@ -7,7 +7,9 @@ import { ChatPanel } from './ChatPanel';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
-    <a href={to} {...props}>{children}</a>
+    <a href={to} {...props}>
+      {children}
+    </a>
   ),
   useNavigate: () => vi.fn(),
 }));
@@ -41,35 +43,43 @@ beforeEach(() => {
   queryClient.clear();
   usePreferences.setState({ locale: 'en' });
   total = 250;
-  vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
-    const url = new URL(String(input).replace('/api/v1', ''), 'http://localhost');
-    const p = url.pathname;
-    if (p === '/auth/csrf') return Response.json({ data: { token: 't' } });
-    if (p === '/me') return Response.json({ data: { id: 'buyer', role: 'STUDENT' } });
-    if (p === '/conversations')
-      return Response.json({
-        data: {
-          items: [{
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: string, init?: RequestInit) => {
+      const url = new URL(String(input).replace('/api/v1', ''), 'http://localhost');
+      const p = url.pathname;
+      if (p === '/auth/csrf') return Response.json({ data: { token: 't' } });
+      if (p === '/me') return Response.json({ data: { id: 'buyer', role: 'STUDENT' } });
+      if (p === '/conversations')
+        return Response.json({
+          data: {
+            items: [
+              {
+                id: 'big',
+                buyerId: 'buyer',
+                sellerId: 'seller',
+                listingId: 'l1',
+                otherUser: { nickname: 'Seller' },
+                listingSummary: { title: 'Item', priceMinor: 200 },
+                unreadCount: 0,
+              },
+            ],
+            nextCursor: null,
+          },
+        });
+      if (p === '/conversations/big')
+        return Response.json({
+          data: {
             id: 'big', buyerId: 'buyer', sellerId: 'seller', listingId: 'l1',
             otherUser: { nickname: 'Seller' },
             listingSummary: { title: 'Item', priceMinor: 200 },
-            unreadCount: 0,
-          }],
-          nextCursor: null,
-        },
-      });
-    if (p === '/conversations/big')
-      return Response.json({
-        data: {
-          id: 'big', buyerId: 'buyer', sellerId: 'seller', listingId: 'l1',
-          otherUser: { nickname: 'Seller' },
-          listingSummary: { title: 'Item', priceMinor: 200 },
-        },
-      });
-    if (p.endsWith('/messages') && init?.method !== 'POST')
-      return Response.json({ data: page(total, url.searchParams) });
-    return Response.json({ data: {} }); // 兜住 /read 这类写请求
-  }));
+          },
+        });
+      if (p.endsWith('/messages') && init?.method !== 'POST')
+        return Response.json({ data: page(total, url.searchParams) });
+      return Response.json({ data: {} }); // 兜住 /read 这类写请求
+    }),
+  );
 });
 
 function rendered() {
@@ -117,7 +127,7 @@ it('catches up after a burst of new messages', async () => {
     </QueryClientProvider>,
   );
   await screen.findByText('#250');
-  total = 400;                                  // 对方又发了 150 条
+  total = 400; // 对方又发了 150 条
   fireEvent.click(screen.getByRole('button', { name: 'Refresh messages' }));
   await screen.findByText('#400');
   expect(rendered()).toEqual(range(151, 400));
