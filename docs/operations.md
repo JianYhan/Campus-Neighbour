@@ -35,7 +35,7 @@ docker compose --env-file .env -f infra/compose.yml --profile app up --build -d
 
 ## 1 文档状态
 
-本文件包括运行方案和用户操作初稿，保留前期规划内容。部署负责人为RUIJIE LI，需对照实现分支核验后补充真实运行命令和结果；域名、机器规格、预算、账号与截图仍待填写，不能将下文步骤当作已验证记录。
+本文件包括实际运行入口和早期部署规划。部署负责人为RUIJIE LI。启动方式见上方入口，验证结果见[实施记录](implementation/README.md)。生产域名、机器规格、预算、账号与截图仍待确认。
 
 ## 2 本地环境与配置方案
 
