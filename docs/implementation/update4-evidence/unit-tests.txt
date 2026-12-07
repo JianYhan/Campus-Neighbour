@@ -1,0 +1,116 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+╷
+├─ JUnit Platform Suite ✔
+├─ JUnit Jupiter ✔
+│  ├─ ChatTest ✔
+│  │  ├─ cannotContactOwnListing() ✔
+│  │  ├─ replayDoesNotNotifyOrWrite() ✔
+│  │  ├─ changedReplayConflicts() ✔
+│  │  ├─ nonParticipantCannotSend() ✔
+│  │  ├─ rejectsInvalidText(String) ✔
+│  │  │  ├─ [1] text = "" ✔
+│  │  │  ├─ [2] text = " " ✔
+│  │  │  └─ [3] text = "123456789012345678901" ✔
+│  │  ├─ sendsTwentyCharactersWithServerSenderAndNextSequence() ✔
+│  │  ├─ rejectsInvalidHistoryCursor(String) ✔
+│  │  │  ├─ [1] cursor = "-1" ✔
+│  │  │  └─ [2] cursor = "abc" ✔
+│  │  └─ rejectsMixedHistoryCursorsBeforeQueryingMessages() ✔
+│  ├─ TradingTest ✔
+│  │  ├─ buyerCannotCreateSellerReservation() ✔
+│  │  ├─ cannotCancelAfterConfirmation(String) ✔
+│  │  │  ├─ [1] status = "COMPLETED" ✔
+│  │  │  └─ [2] status = "PARTIALLY_CONFIRMED" ✔
+│  │  ├─ repeatedTerminalActionHasNoSideEffects(String) ✔
+│  │  │  ├─ [1] status = "COMPLETED" ✔
+│  │  │  └─ [2] status = "CANCELLED" ✔
+│  │  ├─ confirmationCompletesSaleAndReleasesReservation() ✔
+│  │  ├─ sellerCannotConfirmBuyerReceipt() ✔
+│  │  ├─ invalidReservationIdIsRejected() ✔
+│  │  ├─ reviewRatingBoundaries(int) ✔
+│  │  │  ├─ [1] rating = 0 ✔
+│  │  │  └─ [2] rating = 6 ✔
+│  │  ├─ blankCancellationReasonDoesNotReleaseItem() ✔
+│  │  ├─ unavailableItemCannotBeReserved(String) ✔
+│  │  │  ├─ [1] status = "RESERVED" ✔
+│  │  │  ├─ [2] status = "SOLD" ✔
+│  │  │  └─ [3] status = "WITHDRAWN" ✔
+│  │  ├─ cancelledTradeCannotBeConfirmed() ✔
+│  │  ├─ firstSwapConfirmationKeepsBothItemsReserved() ✔
+│  │  ├─ cancellationReleasesReservationAndRestoresAppropriateVisibility(String) ✔
+│  │  │  ├─ [1] moderation = "VISIBLE" ✔
+│  │  │  └─ [2] moderation = "HIDDEN" ✔
+│  │  └─ alreadyConfirmedParticipantDoesNotWriteOrNotifyAgain() ✔
+│  ├─ AccountsTest ✔
+│  │  ├─ registrationCannotAssignItsOwnRole() ✔
+│  │  ├─ publicProfileDoesNotExposePrivateAccountFields() ✔
+│  │  ├─ passwordComparisonUsesPasswordEncoder() ✔
+│  │  ├─ restrictedAccountCannotWrite() ✔
+│  │  ├─ adminRequiresAdministratorRole(String) ✔
+│  │  │  ├─ [1] role = "STUDENT" ✔
+│  │  │  └─ [2] role = "ADMIN" ✔
+│  │  ├─ registrationNormalizesEmailAndPersistsOnlyEncodedPassword() ✔
+│  │  ├─ activeAccountUsesServerIdentity() ✔
+│  │  ├─ anonymousCannotActButCanBrowse() ✔
+│  │  └─ invalidRegistrationDoesNotPersist(String, String, String, String) ✔
+│  │     ├─ [1] email = "bad-email", password = "abcdefghijkl", field = "email", reason = "I... ✔
+│  │     └─ [2] email = "student@example.test", password = "short", field = "password", reas... ✔
+│  ├─ CatalogTest ✔
+│  │  ├─ ownerCanWithdrawAndRelistWithCurrentVersion(boolean) ✔
+│  │  │  ├─ [1] relist = false ✔
+│  │  │  └─ [2] relist = true ✔
+│  │  ├─ duplicateImagesAreRejected() ✔
+│  │  ├─ occupiedOrCompletedListingCannotBeEdited(String) ✔
+│  │  │  ├─ [1] status = "RESERVED" ✔
+│  │  │  ├─ [2] status = "SOLD" ✔
+│  │  │  └─ [3] status = "EXCHANGED" ✔
+│  │  ├─ invalidWithdrawalDoesNotMutate(String, String, String, int, int, String) ✔
+│  │  │  ├─ [1] owner = "other", status = "AVAILABLE", moderation = "VISIBLE", version = "3"... ✔
+│  │  │  ├─ [2] owner = "owner", status = "AVAILABLE", moderation = "VISIBLE", version = "2"... ✔
+│  │  │  ├─ [3] owner = "owner", status = "RESERVED", moderation = "VISIBLE", version = "3",... ✔
+│  │  │  └─ [4] owner = "owner", status = "AVAILABLE", moderation = "HIDDEN", version = "3",... ✔
+│  │  ├─ visitorsOnlySeePublicDetails(String, String, boolean) ✔
+│  │  │  ├─ [1] moderation = "VISIBLE", status = "AVAILABLE", visible = "true" ✔
+│  │  │  ├─ [2] moderation = "HIDDEN", status = "AVAILABLE", visible = "false" ✔
+│  │  │  └─ [3] moderation = "VISIBLE", status = "WITHDRAWN", visible = "false" ✔
+│  │  ├─ priceOutsideRangeCannotBePublished(long) ✔
+│  │  │  ├─ [1] price = -1 ✔
+│  │  │  └─ [2] price = 1000000000 ✔
+│  │  ├─ imageAlreadyAttachedElsewhereCannotBeReused() ✔
+│  │  ├─ imageCountMustBeBetweenOneAndSix(int) ✔
+│  │  │  ├─ [1] count = 0 ✔
+│  │  │  └─ [2] count = 7 ✔
+│  │  ├─ anotherUserCannotEditListing() ✔
+│  │  ├─ invalidCategoryIsRejected() ✔
+│  │  ├─ missingTitleIsRejected() ✔
+│  │  ├─ priceBoundariesAreAcceptedAndImagesKeepOrder(long) ✔
+│  │  │  ├─ [1] price = 0 ✔
+│  │  │  └─ [2] price = 999999999 ✔
+│  │  ├─ imageOwnedByAnotherAccountCannotBeAttached() ✔
+│  │  ├─ ownerCanInspectHiddenWithdrawnListing() ✔
+│  │  ├─ fractionalPriceIsRejected() ✔
+│  │  └─ staleEditVersionCannotOverwriteListing() ✔
+│  └─ ChatRulesTest ✔
+│     ├─ rejectsBlank() ✔
+│     ├─ templatesAreWhitelistedAndPreserveEnglish() ✔
+│     ├─ permitsTwentyGraphemesButRejectsTwentyOne() ✔
+│     └─ countsEmojiFamiliesAsOne() ✔
+└─ JUnit Vintage ✔
+
+Test run finished after 819 ms
+[        24 containers found      ]
+[         0 containers skipped    ]
+[        24 containers started    ]
+[         0 containers aborted    ]
+[        24 containers successful ]
+[         0 containers failed     ]
+[        72 tests found           ]
+[         0 tests skipped         ]
+[        72 tests started         ]
+[         0 tests aborted         ]
+[        72 tests successful      ]
+[         0 tests failed          ]
+

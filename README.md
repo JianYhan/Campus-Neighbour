@@ -2,112 +2,118 @@
 
 校园二手交易平台 · JC2001 Introduction to Software Engineering
 
-## 现在是什么阶段？
+**当前状态：第二轮功能完善，支持桌面与移动双视图，待团队评审。** 前端连接真实Java接口，业务数据存入PostgreSQL，会话使用Redis。功能和验证范围见[实施记录](docs/implementation/README.md)。
 
-**main 分支维护八份工程文档和申报材料，当前正在安排九人分工与评审。** 实现代码位于[开发分支](https://github.com/JianYhan/Campus-Neighbour/tree/feat/campus-neighbour-app)；各功能是否完成，应结合该分支的实际版本和验证证据核对。
+<img src="docs/implementation/screenshots/desktop.png" alt="校园邻里首页" width="850" />
 
-项目以校园二手交易为主线：发布 → 搜索 → 买卖双方聊天 → 预约线下面交 → 买家确认收货 → 评价。校园楼栋／课程检索、简介、季节专区和一对一换物保留在计划范围。支持中文／英文及深浅主题；支付入口仅展示“暂时无法提供支付方式”。
+## 已有功能
 
-初稿覆盖全流程，但不代表所有业务规则已经获团队批准。九人岗位负责人已确定，具体任务审核人、内部日期和进度仍待填写；部分文档保留前期“未实现／未验证”状态，接手任务时需核对并更新，不能据此重复开发已有功能。
+- 邮箱注册、登录退出，公开个人及课程简介。
+- 商品图片上传、发布编辑、上下架；关键词、楼栋、课程、类别和价格筛选。
+- 买卖双方实时聊天：三个快捷问题、20个可见字符以内的自由消息、历史记录、发送失败重试。
+- 卖家预约、线下面交、买家确认、双方评价；数据库约束防止重复占用。
+- 一对一换物请求、接受／拒绝／撤回、双商品预约、双方分别确认。
+- 季节专区、站内通知、管理员隐藏商品／限制账号／维护字典与专区、处理记录。
+- 中英界面、浅色／深色主题；桌面多列／聊天双栏，手机底部五项导航／独立聊天页，调整窗口尺寸保留当前表单与聊天草稿。
+- 交易类型与状态、换物方向与状态、未读通知及后台筛选；列表按游标加载更多。
+- 字典与季节专区完整编辑，表单错误指出具体字段；支付页只展示提示，不处理资金。
 
-## 从哪里开始读？
+地图、美食、生活指南、真实支付／担保仍为Future Work。快捷聊天由对方本人回复，不调用AI。
 
-- **查看已确定的九人分工：** [九人分工与项目协作手册](docs/team-workflow.md)。包含岗位姓名、任务、学习与阅读入口、首轮任务、完整交接流程及最终提交责任。
-- **先了解项目：** [团队阅读版](docs/team-guide.md)。
-- **看具体操作：** [功能与页面设计](docs/product-design.md)，包含13个页面、文字线框、买卖及换物状态。
-- **核对范围和规则：** [需求说明书](docs/requirements.md)。重点讨论D01—D13待定事项，再按负责内容看其他文档。
+## 桌面与移动双视图
 
-## 8份工程文档
+同一地址自动适配：大于720px使用桌面布局，720px及以下使用手机布局。两端共用账号和业务数据；手机有逛一逛、消息、发布、交易、我的五项底部导航。聊天在桌面同时展示会话列表和内容，手机进入独立聊天页后可返回列表。已检查360、390、768、1440px宽度，详见[第二轮记录](docs/implementation/iteration-2.md)。
 
-| 编号 | 文档 | 回答什么问题 | 状态 |
-| --- | --- | --- | --- |
-| 1 | [软件需求规格说明书](docs/requirements.md) | 做什么、谁能做、怎样验收？ | v0.2讨论稿 |
-| 2 | [功能与页面设计](docs/product-design.md) | 页面显示什么，点击后怎样变化？ | v0.1完整初稿 |
-| 3 | [技术选型与系统架构](docs/architecture.md) | 技术与模块如何配合？ | v0.1完整初稿 |
-| 4 | [数据库设计](docs/database.md) | 保存什么，怎样避免数据冲突？ | v0.1完整初稿 |
-| 5 | [接口契约](docs/api/README.md) | 前后端如何交换请求、结果与消息？ | v0.1完整初稿 |
-| 6 | [开发协作与任务计划](CONTRIBUTING.md) · [九人分工与流程](docs/team-workflow.md) | 如何按TDD开发、分工、交接、审查与合并？ | 岗位名单已确定，任务细节待填写 |
-| 7 | [测试计划与验收记录](docs/testing.md) | 先写哪些测试，怎样记录真实结果？ | v0.1完整初稿，测试未执行 |
-| 8 | [部署运行与用户说明](docs/operations.md) | 怎样部署、恢复和使用？ | v0.1完整初稿，运行未验证 |
+## 本地启动
 
-“完整初稿”指已覆盖设计范围和评审内容。接口当前采用可阅读的字段与端点契约，机器可校验OpenAPI将在相关接口开工前补齐；实际测试和运行证据在实施后记录。
+需要Java 21、Node 24 LTS、pnpm 10.33.0、可运行的Docker。Java构建使用仓库自带Maven Wrapper。
 
-## 技术栈与运行环境
+在仓库根目录先运行：
 
-| 类别 | 组件 | 版本／说明 | 验证状态 |
-| --- | --- | --- | --- |
-| 前端 | React + TypeScript + Vite | 包管理 pnpm（版本见 `.nvmrc` / `pnpm-lock.yaml`） | 已在 macOS 本机运行 |
-| 后端 | Java + Spring Boot | 使用仓库自带 Maven Wrapper（`mvnw`），Java 21 | 已在 macOS 本机运行 |
-| 数据库 | PostgreSQL | 以 `infra` 中 Compose 配置为准 | 已在 macOS 本机运行 |
-| 缓存／会话 | Redis | 以 Compose 配置为准 | 已在 macOS 本机运行 |
-| 容器 | Docker / Docker Compose | 启动 PostgreSQL 与 Redis 等依赖服务 | 已在 macOS 本机运行 |
-| CI | GitHub Actions（`.github/workflows/checks.yml`） | 前端检查、后端 Maven 验证、Playwright 浏览器检查 | 已配置；运行失败原因待排查 |
+```sh
+pnpm install --frozen-lockfile
+docker compose -f infra/compose.yml up -d --wait
+```
 
-> 验证状态说明：“已在 macOS 本机运行”指 R7 已在 macOS 个人电脑上配置环境并完成本地启动，验证了页面访问、登录和商品查看（基于 `feat/campus-neighbour-app` 分支）；其他操作系统复现、完整交易流程及线上部署尚未验证。各组件最终版本以 R1 选型确认和实际配置文件为准。
+另开一个终端启动后端：
 
-## 快速启动（基于 macOS 验证）
-
-```bash
-# 1. 切换到开发分支
-git checkout feat/campus-neighbour-app
-
-# 2. 复制环境变量模板并按需填写（勿提交真实密码或密钥）
-cp .env.example .env
-
-# 3. 启动 PostgreSQL、Redis 等依赖服务
-docker compose up -d
-
-# 4. 安装前端依赖并启动前端
-pnpm install
-pnpm dev
-
-# 5. 启动后端（Spring Boot）
+```sh
+cd apps/api
 ./mvnw spring-boot:run
 ```
 
-> 以上为概要流程；具体命令、端口与配置以 [docs/operations.md](docs/operations.md) 和开发分支实际配置为准。
-> 当前已验证内容（macOS，`feat/campus-neighbour-app` 分支）：网页可打开、可登录、可查看商品信息。聊天、预约、确认收货等完整流程及跨设备复现尚未验证。
+再开一个终端，在仓库根目录启动前端：
 
-## 开发方式：TDD
+```sh
+pnpm dev
+```
 
-项目已确定采用**测试驱动开发（TDD）**：
+打开 **http://127.0.0.1:5173**。接口健康检查为`http://localhost:8080/actuator/health`，Swagger UI为`http://localhost:8080/docs`。Windows后端使用`mvnw.cmd`。
 
-1. 选一个小行为，先写测试并运行，确认因缺少目标行为而失败（Red）。
-2. 写必要实现，让测试通过（Green）。
-3. 在测试保护下整理代码，再运行测试（Refactor）。
+### 可选：虚构演示数据
 
-缺陷修复先补失败的复现测试。交易并发使用真实数据库测试；前端交互也先写行为测试。提交时说明测试先行过程和最终结果，不要求把失败测试合入主分支。详细规则见[协作规范](CONTRIBUTING.md)与[测试计划](docs/testing.md)。
+首次启动空数据库时，可以将后端启动命令改为：
 
-## 聊天功能说明
+```sh
+DEMO_DATA_ENABLED=true DEMO_PASSWORD='Campus-demo-2026!' ./mvnw spring-boot:run
+```
 
-“问价格、问物品状态、问交易地点”是买卖双方聊天中的快捷问题，由交易对方回复；另有暂定每条20个可见字符的自由消息，可连续发送。该功能不是AI自动问答。完整英文固定模板的长度例外是待评审建议。
+仅在本地演示使用上述示例密码。会创建`seller@example.test`、`buyer@example.test`和`admin@example.test`，密码为你设置的`DEMO_PASSWORD`；已有演示账号时不会覆盖密码或重建数据。商品、图片与学院信息均为虚构。默认关闭演示数据，不应在公网环境使用示例凭据。
 
-## 接下来做什么？
+数据库、Redis使用Compose数据卷，图片默认保存于后端工作目录的`.data/uploads`。停止容器不会自动清空数据。完整配置、容器运行及恢复说明见[运行指南](docs/operations.md)。
 
-1. 阅读并记录评审意见：文档章节／FR编号、当前描述、建议和例子。
-2. 确认待定业务规则及技术版本验证计划，同步8份文档。
-3. 按已确定的岗位落实具体任务及审核人，核对已有实现、环境和测试证据。
-4. 领取小任务：已有功能进行独立验收和缺陷修复，未完成行为按TDD逐步实现。
+R7 已在 macOS 验证本地启动、登录及商品查看。其他成员独立复现、部署平台、域名及生产配置仍待确认。
 
-课程节点见[文档与开发路线](docs/document-roadmap.md)，任务接手与交接见[协作手册](docs/team-workflow.md)。路线中的阶段状态保留早期规划；实际运行命令应结合开发分支核验后同步到运行说明。
+## 测试与TDD
 
-## 部署与交付状态（R7）
+采用**Red → Green → Refactor**。先写失败测试，再实现，再重构；修复问题先补复现测试。[TDD记录及实际验证结果](docs/implementation/README.md#验证记录)区分了已执行检查和待执行内容。
 
-- **已完成：** GitHub 仓库基础结构与 README 维护；依赖清单草稿（见上表）；macOS 本地环境配置与启动验证（页面访问、登录、商品查看）。
-- **待验证：** 聊天、预约、确认收货等完整交易流程；其他组员按本说明独立启动复现；CI 工作流失败原因排查（与 R6 协作）。
-- **待确认：** 线上部署平台、域名与生产环境配置（Nginx／HTTPS 为计划内容，尚未实施）。
+```sh
+pnpm test                         # 前端规则及交互测试
+pnpm build                        # TypeScript检查与生产构建
+pnpm format:check                 # 前后端格式检查
+cd apps/api
+./mvnw verify                     # 含真实PostgreSQL/Redis的Testcontainers测试
+```
 
-后续复现与验证结果将更新到[部署运行与用户说明](docs/operations.md)，并区分“已验证”与“待验证”步骤。
+后端测试需要Docker，无须提前启动本地业务数据库。测试容器使用随机端口及独立数据。
 
-## 辅助材料与下载
+浏览器端测试：先启动本地数据库／Redis，再执行以下命令；Playwright会启动前后端或复用已有本地服务。
 
-- [项目申报书（在线阅读）](docs/proposal.md)
-- [申报书与四份课件的对应说明](docs/proposal-course-alignment.md)：需求工程、增量开发、TDD、项目管理如何体现在方案中。
-- [技术选型评审背景](docs/technology-review.md)
-- [修改记录](docs/changes.md)
-- [申报书Word](docs/downloads/Campus_Neighbour_Proposal.docx) · [申报书PDF](docs/downloads/Campus_Neighbour_Proposal.pdf)
-- [需求说明书Word（v0.2）](docs/downloads/Campus_Neighbour_SRS.docx)
+```sh
+pnpm --filter @campus/web exec playwright install chromium
+pnpm test:e2e
+```
 
-申报书、团队阅读版、路线和修改记录属于辅助材料，不另计入8份工程文档。新补设计以仓库Markdown为维护版本；现有Word/PDF导出对应申报书和需求说明书，不包含所有新增工程文档。
+GitHub Actions包含前端、后端和浏览器测试任务。首版代码`b1cf75c`的[远程检查全部通过](https://github.com/JianYhan/Campus-Neighbour/actions/runs/35429970574)：14项后端测试、6项前端测试、2项浏览器端到端测试，以及前后端构建和格式检查。第二轮本地25项后端、28项前端测试及构建通过，增加3项双视图端到端测试；本轮远程结果见[第二轮记录](docs/implementation/iteration-2.md)。后续提交以对应Checks结果为准。
 
-申报书 Markdown、Word 和 PDF 已于2026年9月23日同步补充课程内容；访谈、学生试用和每周评审均按计划描述，实际执行证据应另行记录。
+## 项目结构与技术
+
+```text
+apps/web/        React + TypeScript + Vite + Tailwind
+apps/api/        Java 21 + Spring Boot + MyBatis-Plus + Flyway
+infra/           PostgreSQL / Redis / Nginx / Docker Compose
+.github/         GitHub Actions
+docs/           需求、设计、接口、测试与运行资料
+```
+
+前端使用TanStack Router / Query、Zustand及双语资源；消息通过REST提交入库、WebSocket/STOMP推送。后端提供Redis会话、CSRF防护、资源归属校验及商品占用事务。依赖已锁定，实际验证环境见实施记录。
+
+## 8份工程文档
+
+| 编号 | 文档 | 用途 |
+| --- | --- | --- |
+| 1 | [需求说明书](docs/requirements.md) | 项目范围、业务规则、验收条件 |
+| 2 | [功能与页面设计](docs/product-design.md) | 13个页面、流程、状态和交互 |
+| 3 | [技术选型与架构](docs/architecture.md) | 技术职责、模块和关键链路 |
+| 4 | [数据库设计](docs/database.md) | 初稿模型及实际迁移对照 |
+| 5 | [接口契约](docs/api/README.md) | 设计契约与实际OpenAPI入口 |
+| 6 | [开发协作与任务计划](CONTRIBUTING.md) | TDD、任务、PR和完成标准 |
+| 7 | [测试计划与验收记录](docs/testing.md) | 需求追踪和测试计划 |
+| 8 | [部署运行与用户说明](docs/operations.md) | 实际启动步骤及用户操作 |
+
+先看[团队阅读版](docs/team-guide.md)和页面设计，再查阅[九人分工与项目协作手册](docs/team-workflow.md)中的岗位负责人、首轮任务和交接流程。具体任务审核人仍待确认。设计初稿与代码存在的具体差异在[实施记录](docs/implementation/README.md)集中说明，不能把初稿中所有计划理解为已经验证。
+
+辅助材料：[申报书](docs/proposal.md) · [申报书与四份课件的对应说明](docs/proposal-course-alignment.md) · [技术评审背景](docs/technology-review.md) · [路线](docs/document-roadmap.md) · [修改记录](docs/changes.md)。
+
+导出文件：[申报书Word](docs/downloads/Campus_Neighbour_Proposal.docx) · [申报书PDF](docs/downloads/Campus_Neighbour_Proposal.pdf) · [需求Word v0.2](docs/downloads/Campus_Neighbour_SRS.docx)。这些导出保留需求评审版本，不含本次代码实施记录。
