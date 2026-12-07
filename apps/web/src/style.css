@@ -138,9 +138,6 @@ small {
   max-width: 1600px;
   margin: auto;
 }
-.app nav {
-  font-size: 18px;
-}
 .site-header {
   height: 100px;
   display: flex;
@@ -196,19 +193,23 @@ small {
   align-items: center;
   gap: 13px;
 }
-.header-actions button {
-  font-size: 18px;
-  padding: 10px 13px;
-  background: transparent;
-}
-.header-actions a {
-  font-size: 18px;
-  padding: 10px 20px;
-}
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media (min-width: 1101px) {
+  .site-header .top-nav {
+    font-size: 18px;
+  }
+  .header-actions > button {
+    font-size: 18px;
+    padding: 10px 13px;
+  }
+  .header-actions > a:not(.avatar) {
+    font-size: 18px;
+    padding: 10px 20px;
+  }
+  .header-actions > .avatar {
+    width: 36px;
+    height: 36px;
+    margin-inline-end: 20px;
+  }
 }
 .icon-btn {
   display: inline-flex;
@@ -486,7 +487,7 @@ small {
 }
 .market span {
   font-size: 20px;
-  color: rgb(32, 69, 11);  
+  color: rgb(32, 69, 11);
   background: rgb(215, 225, 210);
   padding: 10px 20px;
   border-radius: 20px;
@@ -640,7 +641,7 @@ small {
 .card-body strong {
   font-size: 23px;
   white-space: nowrap;
-  color:rgb(146, 47, 47)
+  color: rgb(146, 47, 47);
 }
 .card-body p {
   font-size: 16px;
@@ -660,7 +661,7 @@ small {
   align-items: center;
   gap: 6px;
   font-size: 15px;
-  background: rgb(255, 255, 255)
+  background: rgb(255, 255, 255);
 }
 .online-dot {
   display: inline-block;

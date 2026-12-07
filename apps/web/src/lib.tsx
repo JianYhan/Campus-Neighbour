@@ -262,7 +262,10 @@ const reasons: Record<string, [string, string]> = {
   INVALID_FORMAT: ['格式不正确。', 'Use the expected format.'],
   OUT_OF_RANGE: ['请填写允许范围内的值。', 'Use a value within the allowed range.'],
   MUST_BE_FUTURE: ['请选择未来的时间。', 'Choose a future time.'],
-  INVALID_REFERENCE: ['该选项已不可用，请重新选择。', 'This option is unavailable. Choose another.'],
+  INVALID_REFERENCE: [
+    '该选项已不可用，请重新选择。',
+    'This option is unavailable. Choose another.',
+  ],
   INVALID_CHOICE: ['请选择有效选项。', 'Choose a valid option.'],
 };
 function describeField(field: string, reason: string) {
