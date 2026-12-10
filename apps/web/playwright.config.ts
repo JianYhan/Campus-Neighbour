@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-const mvnw = process.platform === 'win32' ? '../api/mvnw.cmd' : '../api/mvnw';
+const mvnw = process.platform === 'win32' ? '..\\api\\mvnw.cmd' : '../api/mvnw';
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
