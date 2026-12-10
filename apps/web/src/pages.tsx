@@ -177,6 +177,7 @@ function EditorForm({ id }: { id?: string }) {
     wantedDescription: '',
   });
   const [images, setImages] = useState<Row[]>([]);
+  const [pickedNames, setPickedNames] = useState('');
   const initialized = useRef(false);
   useEffect(() => {
     if (existing.data && !initialized.current) {
@@ -230,7 +231,7 @@ function EditorForm({ id }: { id?: string }) {
           ? w('编辑商品', 'Edit your listing', 'listing.editTitle')
           : w('发布一件闲置', 'List something lovely')}
       </h1>
-      <p className="muted">
+      <p className="muted page-intro">
         {w(
           '真实描述、清晰照片，让下一位主人更了解它。',
           'Clear photos and honest details make a better match.',
@@ -314,25 +315,33 @@ function EditorForm({ id }: { id?: string }) {
               <Upload size={24} />
               <strong>{w('添加商品照片（1–6张）', 'Add photos (1–6)')}</strong>
               <span>PNG / JPEG · ≤5 MiB</span>
-              <input
-                aria-label={w('上传图片', 'Upload photos')}
-                type="file"
-                accept="image/png,image/jpeg"
-                multiple
-                disabled={action.busy}
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  void action.run(async () => {
-                    if (files.length + images.length > 6) throw new Error('VALIDATION_ERROR');
-                    for (const file of files) {
-                      const data = new FormData();
-                      data.append('file', file);
-                      const i = await api('/images', 'POST', data);
-                      setImages((old) => [...old, i]);
-                    }
-                  });
-                }}
-              />
+              <span className="upload-picker">
+                <span className="upload-btn">{w('选择文件', 'Choose files')}</span>
+                <span className="upload-file" aria-live="polite" title={pickedNames || undefined}>
+                  {pickedNames || w('未选择文件', 'No file chosen')}
+                </span>
+                <input
+                  className="upload-input"
+                  aria-label={w('上传图片', 'Upload photos')}
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  multiple
+                  disabled={action.busy}
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files || []);
+                    setPickedNames(files.map((f) => f.name).join('、'));
+                    void action.run(async () => {
+                      if (files.length + images.length > 6) throw new Error('VALIDATION_ERROR');
+                      for (const file of files) {
+                        const data = new FormData();
+                        data.append('file', file);
+                        const i = await api('/images', 'POST', data);
+                        setImages((old) => [...old, i]);
+                      }
+                    });
+                  }}
+                />
+              </span>
             </label>
             <div className="thumbs">
               {images.map((i, index) => (
@@ -888,7 +897,7 @@ function SwapBoard() {
     <section className="page narrow">
       <div className="eyebrow">SOMETHING FOR SOMETHING</div>
       <h1>{w('交换好物，也交换故事', 'A good exchange.')}</h1>
-      <p className="muted">
+      <p className="muted swap-intro page-intro">
         {w(
           '一件换一件，无补差价。双方接受后再约见。',
           'One item for one item. No cash top-ups. Meet after both agree.',
