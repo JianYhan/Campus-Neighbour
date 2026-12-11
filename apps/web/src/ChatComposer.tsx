@@ -51,13 +51,8 @@ function Composer({
       w('问物品状态', 'Ask condition'),
       w('请问物品现在是什么状态？', 'What condition is the item in?'),
     ],
-    [
-      'ASK_LOCATION',
-      w('问交易地点', 'Ask location'),
-      w('请问在哪里交易？', 'Where can we meet?'),
-    ],
+    ['ASK_LOCATION', w('问交易地点', 'Ask location'), w('请问在哪里交易？', 'Where can we meet?')],
   ] as const;
-
 
   async function submit(retry?: Record<string, string>) {
     const body = retry ?? {
@@ -99,7 +94,6 @@ function Composer({
           onClick={() => writeDraft(slot, { template: '', text: '' })}
         >
           {w('自由聊天', 'Free chat')}
-
         </button>
       </div>
       <div className="flex gap-2 mt-3">
@@ -123,7 +117,6 @@ function Composer({
         {template
           ? w('快捷问题 · 发送给交易对方', 'Preset question · sent to the other person')
           : `${countCharacters(text)} / 20`}
-
       </small>
       {failed && (
         <div role="alert" className="notice error">
