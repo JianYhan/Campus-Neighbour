@@ -51,7 +51,13 @@ export function AdminPanel() {
   const [kind, setKind] = useState('buildings');
   if (me.isPending) return <Loading />;
   if (me.error) return <ErrorNotice error={me.error} />;
-  if (me.data?.role !== 'ADMIN') return <ErrorNotice error="FORBIDDEN" />;
+  if (me.data?.role !== 'ADMIN')
+    return (
+      <section className="page">
+        <h1>{w('校园管理', 'Campus administration')}</h1>
+        <ErrorNotice error="FORBIDDEN" />
+      </section>
+    );
   const tabs: Array<[Tab, string]> = [
     ['listings', w('商品', 'Listings')],
     ['users', w('账号', 'Accounts')],

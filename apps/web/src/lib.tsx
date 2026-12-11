@@ -41,8 +41,9 @@ export const usePreferences = create(
     { name: 'campus-preferences' },
   ),
 );
-export function useWords() {
-  const locale = usePreferences((s) => s.locale);
+export function useWords(override?: string) {
+  const stored = usePreferences((s) => s.locale);
+  const locale = override ?? stored;
   // key 可显式指定，用于同一中文在不同语境需要不同英文的情况（如「消息」导航 /「会话列表」标题）。
   return (zh: string, enText: string, key?: string) => {
     const id = key ?? zh;

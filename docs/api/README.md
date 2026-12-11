@@ -74,7 +74,7 @@ sort仅NEWEST/PRICE_ASC/PRICE_DESC，使用ID打破相同价格或时间的平�
 | GET /chat/templates | S | locale=zh-CN/en | `{items:[{code,label,text}]}` |
 
 Conversation=`{id,listingId,otherUser:{id,nickname},listingSummary,lastMessage,unreadCount,updatedAt}`。
-Message=`{id,conversationId,senderId,clientMessageId,kind,body,templateCode,locale,createdAt,sequence}`。正文是最终保存文本，历史不可由客户端替换。
+Message=`{id,conversationId,senderId,clientMessageId,kind,body,templateCode,locale,createdAt,sequence}`。其中 `body` 为数据库存储列名，请求体中对应字段名为 `text`（自由文本）或由 `templateCode`+`locale` 推导；正文是最终保存文本，历史不可由客户端替换。
 
 自由消息请求：
 
