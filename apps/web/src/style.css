@@ -319,7 +319,7 @@ small {
   color: #a1b785;
 }
 .hero p {
-  font-size: 13px;
+  font-size: 16px;
   max-width: 405px;
   color: var(--muted);
   line-height: 1.9;
@@ -334,8 +334,11 @@ small {
   display: flex;
   gap: 6px;
   align-items: center;
-  font-size: 10px;
+  font-size: 14px;
   color: var(--muted);
+}
+.hero-actions .btn {
+  font-size: 16px;
 }
 .hero-art {
   position: relative;
@@ -401,7 +404,7 @@ small {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: 13px;
   color: #4c6247;
   z-index: 3;
 }
@@ -485,7 +488,7 @@ small {
   margin: 0 0 12px;
   font-size: 35px;
 }
-.market span {
+.section-heading > span {
   font-size: 20px;
   color: rgb(32, 69, 11);
   background: rgb(215, 225, 210);
@@ -578,17 +581,14 @@ small {
   border: 1px solid var(--line);
   border-radius: 11px;
   overflow: hidden;
-}
-.product-card span {
-  display: block;
-  font-size: 18px;
-  margin: 8px 0 0;
-  background: rgba(255, 255, 255, 0.834);
-  border-radius: 8px;
+  contain: paint;
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 .product-card:hover {
-  box-shadow: 0 8px 20px #142c1709;
-  transform: translateY(-3px);
+  border-color: #cdd8c1;
+  box-shadow: 0 6px 18px #142c1714;
 }
 .product-image {
   aspect-ratio: 1.22;
@@ -603,10 +603,6 @@ small {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
-}
-.product-card:hover .product-image > img {
-  transform: scale(1.04);
 }
 .image-label {
   position: absolute;
@@ -629,6 +625,9 @@ small {
   height: 28px;
   display: grid;
   place-items: center;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
 }
 .card-body {
   padding: 17px 15px 13px;
@@ -704,6 +703,12 @@ small {
   max-width: 860px;
   margin: auto;
 }
+.swap-intro,
+.page-intro {
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 18px 0 34px;
+}
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -714,14 +719,20 @@ small {
   display: grid;
   gap: 20px;
 }
+.form-grid h3 {
+  font-size: 21px;
+  margin: 14px 0 0;
+}
 .field {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
   flex: 1;
 }
 .field > span {
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--ink);
 }
 .form-row {
   display: flex;
@@ -734,6 +745,9 @@ small {
 }
 .form-row .btn {
   flex: 0 0 auto;
+}
+.form-grid .btn {
+  font-size: 16px;
 }
 .text-btn {
   color: var(--muted);
@@ -753,8 +767,8 @@ small {
 .notice {
   background: var(--soft);
   border-radius: 8px;
-  padding: 13px 16px;
-  font-size: 13px;
+  padding: 14px 18px;
+  font-size: 16px;
   line-height: 1.7;
 }
 .notice.error {
@@ -773,7 +787,7 @@ small {
 }
 .empty {
   text-align: center;
-  padding: 55px 20px;
+  padding: 110px 20px 55px;
   color: var(--muted);
 }
 .empty > span {
@@ -781,10 +795,10 @@ small {
 }
 .empty h3 {
   margin: 12px 0 4px;
-  font-size: 17px;
+  font-size: 23px;
 }
 .empty p {
-  font-size: 12px;
+  font-size: 17px;
 }
 .skeleton {
   margin: 40px 5%;
@@ -954,14 +968,62 @@ small {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 15px;
+}
+.upload-area > label strong {
+  font-size: 17px;
 }
 .upload-area input {
-  max-width: 300px;
-  font-size: 11px;
+  width: auto;
+  max-width: 100%;
+  font-size: 15px;
+  padding: 8px 12px;
+  border-radius: 8px;
 }
 .upload-area span {
   color: var(--muted);
+}
+/* 自定义文件选择控件：原生 input 视觉隐藏但保留键盘可达 */
+.upload-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.upload-area .upload-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.upload-area > label:hover .upload-btn {
+  border-color: #c3cfb6;
+  background: var(--soft);
+}
+.upload-file {
+  max-width: 240px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+}
+.upload-area .upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.upload-area > label:focus-within .upload-btn {
+  outline: 3px solid #a2b579;
+  outline-offset: 3px;
 }
 .stack {
   display: grid;
@@ -1168,13 +1230,14 @@ footer .brand {
   font-size: 15px;
 }
 footer > span {
-  font-size: 10px;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--muted);
 }
 footer > div {
   display: flex;
   gap: 14px;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 footer button {
@@ -1374,19 +1437,19 @@ footer button {
     left: 16px;
     top: 15px;
     padding: 8px 11px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .sticker-two {
     right: 15px;
     bottom: 16px;
     padding: 9px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .hero .eyebrow {
     font-size: 9px;
   }
   .hero p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .value-strip {
     padding: 18px 0;
@@ -1527,7 +1590,7 @@ footer button {
   }
   footer > div {
     flex-wrap: wrap;
-    font-size: 11px;
+    font-size: 13px;
   }
   .bottom-nav {
     position: fixed;

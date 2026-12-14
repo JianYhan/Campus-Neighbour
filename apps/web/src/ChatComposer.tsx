@@ -1,3 +1,4 @@
+import { useWords } from './lib';
 import { useState } from 'react';
 import { countCharacters, validMessage } from './chat-rules';
 import { useDrafts } from './chat-drafts';
@@ -30,7 +31,7 @@ function Composer({
   send: (body: Record<string, string>) => Promise<void>;
   conversationId?: string;
 }) {
-  const en = locale === 'en';
+  const w = useWords(locale);
   const slot = conversationId || 'conversation';
   const draft = useDrafts((s) => s.drafts[slot]);
   const failed = useDrafts((s) => s.failed[slot] ?? null);
@@ -42,19 +43,16 @@ function Composer({
   const text = draft?.text ?? '';
   const template = draft?.template ?? '';
   const templateLocale = draft?.templateLocale || locale;
+
   const templates = [
-    ['ASK_PRICE', en ? 'Ask price' : '问价格', en ? 'What is the price?' : '请问价格是多少？'],
+    ['ASK_PRICE', w('问价格', 'Ask price'), w('请问价格是多少？', 'What is the price?')],
     [
       'ASK_CONDITION',
-      en ? 'Ask condition' : '问物品状态',
-      en ? 'What condition is the item in?' : '请问物品现在是什么状态？',
+      w('问物品状态', 'Ask condition'),
+      w('请问物品现在是什么状态？', 'What condition is the item in?'),
     ],
-    [
-      'ASK_LOCATION',
-      en ? 'Ask location' : '问交易地点',
-      en ? 'Where can we meet?' : '请问在哪里交易？',
-    ],
-  ];
+    ['ASK_LOCATION', w('问交易地点', 'Ask location'), w('请问在哪里交易？', 'Where can we meet?')],
+  ] as const;
 
   async function submit(retry?: Record<string, string>) {
     const body = retry ?? {
@@ -95,13 +93,14 @@ function Composer({
           disabled={pending || !!failed}
           onClick={() => writeDraft(slot, { template: '', text: '' })}
         >
-          {en ? 'Free chat' : '自由聊天'}
+          {w('自由聊天', 'Free chat')}
         </button>
       </div>
       <div className="flex gap-2 mt-3">
         <input
-          aria-label={en ? 'Message' : '消息'}
-          placeholder={en ? 'Write a short message…' : '说点什么…'}
+          aria-label={w('消息', 'Message', 'chat.composer.message')}
+          placeholder={w('说点什么…', 'Write a short message…')}
+
           value={text}
           disabled={pending || !!failed}
           onChange={(e) => writeDraft(slot, { text: e.target.value, template: '' })}
@@ -111,21 +110,19 @@ function Composer({
           disabled={pending || !!failed || (!template && !validMessage(text))}
           onClick={() => void submit()}
         >
-          {pending ? (en ? 'Sending…' : '发送中…') : en ? 'Send' : '发送'}
+          {pending ? w('发送中…', 'Sending…') : w('发送', 'Send')}
         </button>
       </div>
       <small className="muted">
         {template
-          ? en
-            ? 'Preset question · sent to the other person'
-            : '快捷问题 · 发送给交易对方'
+          ? w('快捷问题 · 发送给交易对方', 'Preset question · sent to the other person')
           : `${countCharacters(text)} / 20`}
       </small>
       {failed && (
         <div role="alert" className="notice error">
-          {en ? 'Message not confirmed. Retry safely.' : '消息尚未确认发送成功，请重试。'}{' '}
+          {w('消息尚未确认发送成功，请重试。', 'Message not confirmed. Retry safely.')}
           <button disabled={pending} onClick={() => void submit(failed)}>
-            {en ? 'Retry' : '重试'}
+            {w('重试', 'Retry')}
           </button>
         </div>
       )}
